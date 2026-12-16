@@ -507,6 +507,7 @@ async function prepareWebsiteMedia() {
   // Keep the finished state visible briefly so the transition feels intentional.
   setTimeout(() => {
     showScreen("pinScreen");
+    document.body.classList.remove("is-loading");
     if (loadingScreen) loadingScreen.classList.add("is-hidden");
     setTimeout(() => loadingScreen && loadingScreen.remove(), 500);
   }, 450);
