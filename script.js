@@ -431,4 +431,85 @@ function checkAllGifts() {
   }
 }
 
-window.addEventListener("load", () => showScreen("pinScreen"));
+// =========================
+// PRELOAD MEDIA BEFORE OPENING
+// =========================
+function preloadImage(src) {
+  return new Promise(resolve => {
+    const img = new Image();
+    const finish = () => resolve();
+    img.onload = async () => {
+      try { if (img.decode) await img.decode(); } catch (_) {}
+      finish();
+    };
+    img.onerror = finish; // A missing file must not trap the visitor on the loader.
+    img.src = src;
+    if (img.complete) finish();
+  });
+}
+
+function preloadVideoMetadata(src) {
+  return new Promise(resolve => {
+    const video = document.createElement("video");
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      video.removeAttribute("src");
+      video.load();
+      resolve();
+    };
+    video.preload = "metadata";
+    video.onloadedmetadata = finish;
+    video.onerror = finish;
+    video.src = src;
+    video.load();
+    // Continue even on a very slow connection or an unavailable video.
+    setTimeout(finish, 10000);
+  });
+}
+
+async function prepareWebsiteMedia() {
+  const loadingScreen = document.getElementById("loadingScreen");
+  const progress = document.getElementById("loadingProgress");
+  const percent = document.getElementById("loadingPercent");
+  const message = document.getElementById("loadingMessage");
+
+  const imageSources = [...new Set([
+    ...storyData.map(item => item.image),
+    ...slides.filter(item => item.type === "image").map(item => item.src)
+  ])];
+  const videoSources = [...new Set(
+    slides.filter(item => item.type === "video").map(item => item.src)
+  )];
+  const tasks = [
+    ...imageSources.map(src => () => preloadImage(src)),
+    ...videoSources.map(src => () => preloadVideoMetadata(src))
+  ];
+
+  let completed = 0;
+  const updateProgress = () => {
+    const value = tasks.length ? Math.round(completed / tasks.length * 100) : 100;
+    if (progress) progress.style.width = value + "%";
+    if (percent) percent.textContent = value + "%";
+    if (message) message.textContent = value === 100
+      ? "Your surprise is ready!"
+      : "Loading your memories...";
+  };
+
+  updateProgress();
+  await Promise.all(tasks.map(async task => {
+    try { await task(); } catch (_) {}
+    completed++;
+    updateProgress();
+  }));
+
+  // Keep the finished state visible briefly so the transition feels intentional.
+  setTimeout(() => {
+    showScreen("pinScreen");
+    if (loadingScreen) loadingScreen.classList.add("is-hidden");
+    setTimeout(() => loadingScreen && loadingScreen.remove(), 500);
+  }, 450);
+}
+
+window.addEventListener("load", prepareWebsiteMedia);
