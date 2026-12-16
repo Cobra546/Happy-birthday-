@@ -8,6 +8,15 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div id="loadingScreen" role="status" aria-live="polite">
+    <div class="loading-card">
+      <div class="loading-heart">❤️</div>
+      <h2>Getting Your Surprise Ready</h2>
+      <p id="loadingMessage">Loading your memories...</p>
+      <div class="loading-track"><div id="loadingProgress"></div></div>
+      <span id="loadingPercent">0%</span>
+    </div>
+  </div>
   <div id="floatingHearts" aria-hidden="true"></div>
 
   <section id="pinScreen" class="screen active">
