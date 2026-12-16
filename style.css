@@ -159,3 +159,14 @@ button { font: inherit; }
   from { transform: scale(.92); }
   to { transform: scale(1.08); }
 }
+
+
+/* Keep the PIN and every other page completely hidden during preload */
+body.is-loading > :not(#loadingScreen) {
+  visibility: hidden !important;
+}
+body.is-loading #loadingScreen {
+  visibility: visible !important;
+  opacity: 1 !important;
+  display: flex !important;
+}
