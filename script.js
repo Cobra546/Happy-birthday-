@@ -1,943 +1,367 @@
 // =========================
-// GIFT PROGRESS
+// SCREEN SWITCHER
 // =========================
-
 let quizCompleted = false;
 let surveyCompleted = false;
 let gameCompleted = false;
-// =========================
-// SCREEN SWITCHER
-// =========================
 
-function showScreen(id){
-
-    document
-    .querySelectorAll(".screen")
-    .forEach(screen=>{
-        screen.classList.remove("active");
-    });
-
-    document
-    .getElementById(id)
-    .classList.add("active");
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(screen => screen.classList.remove("active"));
+  const target = document.getElementById(id);
+  if (target) target.classList.add("active");
 }
 
 // =========================
 // PIN SYSTEM
 // =========================
-
 const CORRECT_PIN = "1102";
-
 let enteredPin = "";
 
-function updateDots(){
-
-    for(let i=1;i<=4;i++){
-
-        let dot =
-        document.getElementById(
-        "dot"+i
-        );
-
-        if(i<=enteredPin.length){
-            dot.style.background="white";
-        }else{
-            dot.style.background="transparent";
-        }
-    }
+function updateDots() {
+  for (let i = 1; i <= 4; i++) {
+    const dot = document.getElementById("dot" + i);
+    if (dot) dot.style.background = i <= enteredPin.length ? "white" : "transparent";
+  }
 }
 
-function enterPin(num){
-
-    if(
-        enteredPin.length >= 4
-    ) return;
-
-    enteredPin += num;
-
-    updateDots();
-
-    if(
-        enteredPin.length === 4
-    ){
-        checkPin();
-    }
+function enterPin(num) {
+  if (enteredPin.length >= 4) return;
+  enteredPin += num;
+  updateDots();
+  if (enteredPin.length === 4) checkPin();
 }
 
-function deletePin(){
-
-    enteredPin =
-    enteredPin.slice(0,-1);
-
-    updateDots();
+function deletePin() {
+  enteredPin = enteredPin.slice(0, -1);
+  updateDots();
 }
 
-function clearPin(){
-
-    enteredPin = "";
-
-    updateDots();
+function clearPin() {
+  enteredPin = "";
+  updateDots();
 }
 
-function checkPin(){
+function checkPin() {
+  if (enteredPin === CORRECT_PIN) {
+    setTimeout(() => {
+      showScreen("storyScreen");
+      startStory();
+    }, 350);
+    return;
+  }
 
-    if(
-        enteredPin === CORRECT_PIN
-    ){
-
-        setTimeout(()=>{
-
-            showScreen(
-            "storyScreen"
-            );
-
-            startStory();
-
-        },500);
-
-    }else{
-
-        let card =
-        document.querySelector(
-        ".glass-card"
-        );
-
-        card.classList.add(
-        "shake"
-        );
-
-        if(
-            navigator.vibrate
-        ){
-            navigator.vibrate(300);
-        }
-
-        setTimeout(()=>{
-
-            card.classList.remove(
-            "shake"
-            );
-
-        },500);
-
-        enteredPin = "";
-
-        updateDots();
-    }
+  const card = document.querySelector(".glass-card");
+  if (card) card.classList.add("shake");
+  if (navigator.vibrate) navigator.vibrate(180);
+  setTimeout(() => card && card.classList.remove("shake"), 450);
+  enteredPin = "";
+  updateDots();
 }
+
 // =========================
-// STORY DATA
+// STORY
 // =========================
-
 const storyData = [
-
-{
-    image:"Fashion Magazine in Mint Green Green Black and White Minimal Type-Driven St_20260601_200220_0000.png",
-    text:"Blow The Candles ✨🕯️"
-},
-
-{
-    image:"lv_0_20260601195641.png",
-    text:"Cut The Cake 🎂🔪"
-},
-
-{
-    image:"lv_0_20260601194959.png",
-    text:"One For You ❤️<br>And One For Me 🥰"
-}
-
+  { image: "Fashion Magazine in Mint Green Green Black and White Minimal Type-Driven St_20260601_200220_0000.png", text: "Blow The Candles ✨🕯️" },
+  { image: "lv_0_20260601195641.png", text: "Cut The Cake 🎂" },
+  { image: "lv_0_20260601194959.png", text: "One For You ❤️<br>And One For Me 🥰" }
 ];
 
 let currentStory = 0;
+let storyTimer;
 
-// =========================
-// START STORY
-// =========================
-
-function startStory(){
-
-    currentStory = 0;
-
-    loadStory();
+function startStory() {
+  currentStory = 0;
+  loadStory();
 }
 
-// =========================
-// LOAD STORY
-// =========================
+function loadStory() {
+  const image = document.getElementById("storyImage");
+  const popup = document.getElementById("storyPopup");
+  if (!image || !popup) return;
 
-function loadStory(){
+  clearTimeout(storyTimer);
+  popup.style.display = "none";
+  image.onerror = () => {
+    popup.textContent = "A little birthday surprise ❤️ Tap to continue";
+    popup.style.display = "block";
+  };
+  image.src = storyData[currentStory].image;
 
-    const image =
-    document.getElementById(
-    "storyImage"
-    );
-
-    const popup =
-    document.getElementById(
-    "storyPopup"
-    );
-
-    popup.style.display =
-    "none";
-
-    image.src =
-    storyData[currentStory]
-    .image;
-
-    setTimeout(()=>{
-
-        popup.innerHTML =
-        storyData[currentStory]
-        .text;
-
-        popup.style.display =
-        "block";
-
-    },1500);
+  storyTimer = setTimeout(() => {
+    popup.innerHTML = storyData[currentStory].text;
+    popup.style.display = "block";
+  }, 900);
 }
 
-// =========================
-// STORY CLICK
-// =========================
+document.addEventListener("click", event => {
+  const storyScreen = document.getElementById("storyScreen");
+  if (!storyScreen || !storyScreen.classList.contains("active")) return;
+  if (event.target.closest("button")) return;
 
-document.addEventListener(
-"click",
-function(e){
-
-    const storyScreen =
-    document.getElementById(
-    "storyScreen"
-    );
-
-    if(
-        !storyScreen.classList
-        .contains("active")
-    ){
-        return;
-    }
-
-    currentStory++;
-
-    if(
-        currentStory <
-        storyData.length
-    ){
-
-        loadStory();
-
-    }else{
-
-        startSlideshow();
-
-    }
-
+  currentStory++;
+  if (currentStory < storyData.length) loadStory();
+  else startSlideshow();
 });
-// =========================
-// SLIDESHOW DATA
-// =========================
 
+// =========================
+// SLIDESHOW
+// =========================
 const slides = [
-
-{
-    type:"VID_20260601_063646_653.mp4",
-    src:"assets/slide1.mp4"
-},
-
-{
-    type:"Snapchat-1743314209.jpg",
-    src:"assets/slide2.jpg"
-},
-
-{
-    type:"VID_20260601_064829_653.mp4",
-    src:"assets/slide3.mp4"
-},
-
-{
-    type:"Snapchat-1667479255.jpg",
-    src:"assets/slide4.jpg"
-},
-
-{
-    type:"VID_20260601_074532_975.mp4",
-    src:"assets/slide5.mp4"
-},
-
-{
-    type:"Snapchat-1308820083.jpg",
-    src:"assets/slide6.jpg"
-},
-
-{
-    type:"VID_20260601_074542_592.mp4",
-    src:"assets/slide7.mp4"
-},
-
-{
-    type:"Snapchat-1094199920.jpg",
-    src:"assets/slide8.jpg"
-},
-
-{
-    type:"Snapchat-1056806331.jpg",
-    src:"assets/slide9.jpg"
-},
-
-{
-    type:"VID_20260601_074547_747.mp4",
-    src:"assets/slide10.mp4"
-},
-
-{
-    type:"Snapchat-374458413.jpg",
-    src:"assets/slide11.jpg"
-},
-
-{
-    type:"Snapchat-497018224.jpg",
-    src:"assets/slide12.jpg"
-}
-
+  { type: "video", src: "VID_20260601_063646_653.mp4" },
+  { type: "image", src: "Snapchat-1743314209.jpg" },
+  { type: "video", src: "VID_20260601_064829_653.mp4" },
+  { type: "image", src: "Snapchat-1667479255.jpg" },
+  { type: "video", src: "VID_20260601_074532_975.mp4" },
+  { type: "image", src: "Snapchat-1308820083.jpg" },
+  { type: "video", src: "VID_20260601_074542_592.mp4" },
+  { type: "image", src: "Snapchat-1094199920.jpg" },
+  { type: "image", src: "Snapchat-1056806331.jpg" },
+  { type: "video", src: "VID_20260601_074547_747.mp4" },
+  { type: "image", src: "Snapchat-374458413.jpg" },
+  { type: "image", src: "Snapchat-497018224.jpg" }
 ];
 
 let currentSlide = 0;
+let slideTimer = null;
 
-// =========================
-// START SLIDESHOW
-// =========================
+function startSlideshow() {
+  showScreen("slideshowScreen");
+  currentSlide = 0;
+  loadSlide();
+}
 
-function startSlideshow(){
+function loadSlide() {
+  const image = document.getElementById("slideImage");
+  const video = document.getElementById("slideVideo");
+  if (!image || !video) return;
 
-    showScreen(
-    "slideshowScreen"
-    );
+  clearTimeout(slideTimer);
+  video.onended = null;
+  video.onerror = null;
+  video.pause();
+  video.removeAttribute("src");
+  video.load();
+  image.style.display = "none";
+  video.style.display = "none";
 
-    currentSlide = 0;
+  const item = slides[currentSlide];
+  if (item.type === "image") {
+    image.src = item.src;
+    image.style.display = "block";
+    image.classList.remove("slideAnim");
+    void image.offsetWidth;
+    image.classList.add("slideAnim");
+    image.onerror = nextSlide;
+    slideTimer = setTimeout(nextSlide, 2600);
+    return;
+  }
 
-    loadSlide();
+  video.src = item.src;
+  video.style.display = "block";
+  video.playsInline = true;
+  video.onended = nextSlide;
+  video.onerror = nextSlide;
+  const playPromise = video.play();
+  if (playPromise && typeof playPromise.catch === "function") {
+    playPromise.catch(() => {
+      // If autoplay is blocked, keep native controls available.
+      video.controls = true;
+    });
+  }
+  // Fallback so a stalled or unusually long clip cannot trap the visitor.
+  slideTimer = setTimeout(nextSlide, 12000);
+}
+
+function nextSlide() {
+  clearTimeout(slideTimer);
+  const video = document.getElementById("slideVideo");
+  if (video) {
+    video.onended = null;
+    video.pause();
+  }
+  currentSlide++;
+  if (currentSlide < slides.length) loadSlide();
+  else showScreen("giftScreen");
 }
 
 // =========================
-// LOAD SLIDE
+// GIFTS
 // =========================
-
-function loadSlide(){
-
-    const image =
-    document.getElementById(
-    "slideImage"
-    );
-
-    const video =
-    document.getElementById(
-    "slideVideo"
-    );
-
-    image.style.display =
-    "none";
-
-    video.style.display =
-    "none";
-
-    const item =
-    slides[currentSlide];
-
-    // IMAGE
-
-    if(
-        item.type === "image"
-    ){
-
-        image.src =
-        item.src;
-
-        image.style.display =
-        "block";
-
-        image.classList.remove(
-        "slideAnim"
-        );
-
-        void image.offsetWidth;
-
-        image.classList.add(
-        "slideAnim"
-        );
-
-        setTimeout(()=>{
-
-            nextSlide();
-
-        },1500);
-
-    }
-
-    // VIDEO
-
-    if (item.type === "video") {
-
-    video.src = item.src;
-
-    video.style.display = "block";
-
-    video.currentTime = 0;
-
-    video.play();
-
-    clearTimeout(window.videoTimer);
-
-    window.videoTimer = setTimeout(() => {
-
-        video.pause();
-
-        nextSlide();
-
-    }, 3000);
-
-    }
-
-// =========================
-// NEXT SLIDE
-// =========================
-
-function nextSlide(){
-
-    currentSlide++;
-
-    if(
-        currentSlide <
-        slides.length
-    ){
-
-        loadSlide();
-
-    }else{
-
-        showScreen(
-        "giftScreen"
-        );
-
-    }
-
-}
-.slideAnim{
-
-    animation:
-    slideShowAnim
-    1.5s ease;
+function openGift(num) {
+  showScreen("giftContentScreen");
+  if (num === 1) startQuiz();
+  if (num === 2) startSurvey();
+  if (num === 3) startHeartGame();
 }
 
-@keyframes slideShowAnim{
-
-    0%{
-        opacity:0;
-        transform:
-        scale(1.15);
-    }
-
-    100%{
-        opacity:1;
-        transform:
-        scale(1);
-    }
-
-}
-// =========================
-// OPEN GIFT
-// =========================
-
-function openGift(num){
-
-    showScreen(
-    "giftContentScreen"
-    );
-
-    if(num === 1){
-        startQuiz();
-    }
-
-    if(num === 2){
-        startSurvey();
-    }
-
-    if(num === 3){
-        startHeartGame();
-    }
-
-}
-
-function backToGifts(){
-
-    showScreen(
-    "giftScreen"
-    );
-
+function backToGifts() {
+  showScreen("giftScreen");
 }
 
 // =========================
 // QUIZ
 // =========================
-
 const quizQuestions = [
-
-{
-q:"The day when we see each other?? ❤️",
-options:[
-"11 February",
-"27 May",
-"8 April",
-"25 March"
-],
-answer:2
-},
-
-{
-q:"What is the time when I confess you?? ❤️",
-options:[
-"8:13",
-"7:50",
-"2:30",
-"8:17"
-],
-answer:0
-},
-
-{
-q:"What's the thing I quit for you?? ❤️",
-options:[
-"Smoking",
-"Fighting",
-"Using Abusing Language",
-"Talk With Other Girls"
-],
-answer:0
-}
-
+  { q: "The day when we see each other?? ❤️", options: ["11 February", "27 May", "8 April", "25 March"], answer: 2 },
+  { q: "What is the time when I confess you?? ❤️", options: ["8:13", "7:50", "2:30", "8:17"], answer: 0 },
+  { q: "What's the thing I quit for you?? ❤️", options: ["Smoking", "Fighting", "Using Abusing Language", "Talk With Other Girls"], answer: 0 }
 ];
 
 let quizIndex = 0;
 let quizScore = 0;
 
-function startQuiz(){
+function startQuiz() {
+  quizIndex = 0;
+  quizScore = 0;
+  loadQuiz();
+}
 
-    quizIndex = 0;
-    quizScore = 0;
+function loadQuiz() {
+  const q = quizQuestions[quizIndex];
+  let html = `<h2>${q.q}</h2>`;
+  q.options.forEach((option, index) => {
+    html += `<button onclick="answerQuiz(${index})" class="quizBtn">${option}</button>`;
+  });
+  document.getElementById("giftData").innerHTML = html;
+}
 
+function answerQuiz(index) {
+  if (index === quizQuestions[quizIndex].answer) quizScore++;
+  quizIndex++;
+  if (quizIndex < quizQuestions.length) {
     loadQuiz();
-}
+    return;
+  }
 
-function loadQuiz(){
-
-    const q =
-    quizQuestions[quizIndex];
-
-    let html = `
-
-    <h2>${q.q}</h2>
-
-    `;
-
-    q.options.forEach(
-    (option,index)=>{
-
-        html += `
-        <button
-        onclick="answerQuiz(${index})"
-        class="quizBtn">
-        ${option}
-        </button>
-        `;
-
-    });
-
-    document
-    .getElementById(
-    "giftData"
-    ).innerHTML = html;
-
-}
-
-function answerQuiz(index){
-
-    if(
-        index ===
-        quizQuestions[
-        quizIndex
-        ].answer
-    ){
-        quizScore++;
-    }
-
-    quizIndex++;
-
-    if(
-        quizIndex <
-        quizQuestions.length
-    ){
-
-        loadQuiz();
-
-    }else{
-quizCompleted = true;
-
-document
-.querySelectorAll(
-".gift-box"
-)[0]
-.innerHTML = "✔️";
-
-checkAllGifts();
-        document
-        .getElementById(
-        "giftData"
-        ).innerHTML = `
-        <h2>
-        Score:
-        ${quizScore}/3 💜
-        </h2>
-
-        <p>
-        You know our story
-        very well ❤️
-        </p>
-        `;
-    }
-
+  quizCompleted = true;
+  document.querySelectorAll(".gift-box")[0].innerHTML = "✔️";
+  document.getElementById("giftData").innerHTML =
+    `<h2>Score: ${quizScore}/3 💜</h2><p>You know our story very well ❤️</p>`;
+  checkAllGifts();
 }
 
 // =========================
 // SURVEY
 // =========================
-
-surveyCompleted = true;
-
-document
-.querySelectorAll(
-".gift-box"
-)[1]
-.innerHTML = "✔️";
-
-checkAllGifts();
 const surveyQuestions = [
-
-"What's something you wish I would quit doing? 💜",
-
-"What's your favorite memory of us? ❤️",
-
-"What is the reason you continue this relationship, and why did you choose it? 💕",
-
-"What's one thing you want us to do together in the future? ✨",
-
-"Write a message for me 💌"
-
+  "What's something you wish I would quit doing? 💜",
+  "What's your favorite memory of us? ❤️",
+  "What is the reason you continue this relationship, and why did you choose it? 💕",
+  "What's one thing you want us to do together in the future? ✨",
+  "Write a message for me 💌"
 ];
 
 let surveyIndex = 0;
+const surveyAnswers = [];
 
-function startSurvey(){
+function startSurvey() {
+  surveyIndex = 0;
+  surveyAnswers.length = 0;
+  loadSurvey();
+}
 
-    surveyIndex = 0;
+function loadSurvey() {
+  document.getElementById("giftData").innerHTML = `
+    <h2>${surveyQuestions[surveyIndex]}</h2>
+    <textarea id="surveyAnswer" rows="6" placeholder="Write your answer here..." style="width:100%;margin-top:15px;padding:10px;border-radius:10px;"></textarea>
+    <button onclick="nextSurvey()">Next ➡️</button>`;
+}
 
+function nextSurvey() {
+  const field = document.getElementById("surveyAnswer");
+  surveyAnswers.push(field ? field.value.trim() : "");
+  surveyIndex++;
+  if (surveyIndex < surveyQuestions.length) {
     loadSurvey();
-}
+    return;
+  }
 
-function loadSurvey(){
-
-    document
-    .getElementById(
-    "giftData"
-    ).innerHTML = `
-
-    <h2>
-    ${surveyQuestions[
-    surveyIndex
-    ]}
-    </h2>
-
-    <textarea
-    id="surveyAnswer"
-    rows="6"
-    style="
-    width:100%;
-    margin-top:15px;
-    padding:10px;
-    border-radius:10px;
-    ">
-    </textarea>
-
-    <button
-    onclick="nextSurvey()">
-    Next ➡️
-    </button>
-
-    `;
-
-}
-
-function nextSurvey(){
-
-    surveyIndex++;
-
-    if(
-        surveyIndex <
-        surveyQuestions.length
-    ){
-
-        loadSurvey();
-
-    }else{
-
-        document
-        .getElementById(
-        "giftData"
-        ).innerHTML = `
-
-        <h2>
-        Thank You ❤️
-        </h2>
-
-        <p>
-        Your answers
-        mean a lot 💜
-        </p>
-
-        `;
-
-    }
-
+  surveyCompleted = true;
+  document.querySelectorAll(".gift-box")[1].innerHTML = "✔️";
+  document.getElementById("giftData").innerHTML =
+    "<h2>Thank You ❤️</h2><p>Your answers mean a lot 💜</p>";
+  checkAllGifts();
 }
 
 // =========================
 // HEART GAME
 // =========================
-
 let score = 0;
 let gameTime = 20;
-let gameInterval;
+let gameInterval = null;
+let spawnInterval = null;
 
-function startHeartGame(){
+function startHeartGame() {
+  clearInterval(gameInterval);
+  clearInterval(spawnInterval);
+  score = 0;
+  gameTime = 20;
 
-    score = 0;
-    gameTime = 20;
+  document.getElementById("giftData").innerHTML = `
+    <h2>Catch Hearts ❤️</h2>
+    <p>Score: <span id="score">0</span></p>
+    <p>Time: <span id="time">20</span></p>
+    <div id="gameArea" style="position:relative;height: min(350px, 45vh);min-height:220px;border:1px solid white;border-radius:14px;margin-top:10px;overflow:hidden;"></div>`;
 
-    document
-    .getElementById(
-    "giftData"
-    ).innerHTML = `
-
-    <h2>
-    Catch Hearts ❤️
-    </h2>
-
-    <p>
-    Score:
-    <span id="score">
-    0
-    </span>
-    </p>
-
-    <p>
-    Time:
-    <span id="time">
-    20
-    </span>
-    </p>
-
-    <div
-    id="gameArea"
-    style="
-    position:relative;
-    height:350px;
-    border:1px solid white;
-    margin-top:10px;
-    overflow:hidden;
-    ">
-    </div>
-
-    `;
-
-    spawnItems();
-
-    gameInterval =
-    setInterval(()=>{
-
-        gameTime--;
-
-        document
-        .getElementById(
-        "time"
-        ).innerText =
-        gameTime;
-
-        if(
-            gameTime <= 0
-        ){
-
-            clearInterval(
-            gameInterval
-            );
-
-            finishGame();
-
-        }
-
-    },1000);
-
+  spawnItems();
+  gameInterval = setInterval(() => {
+    gameTime--;
+    const timeNode = document.getElementById("time");
+    if (timeNode) timeNode.innerText = gameTime;
+    if (gameTime <= 0) {
+      clearInterval(gameInterval);
+      clearInterval(spawnInterval);
+      finishGame();
+    }
+  }, 1000);
 }
 
-function spawnItems(){
+function spawnItems() {
+  const gameArea = document.getElementById("gameArea");
+  if (!gameArea) return;
 
-    const gameArea =
-    document
-    .getElementById(
-    "gameArea"
-    );
-
-    const interval =
-    setInterval(()=>{
-
-        if(
-            !document
-            .getElementById(
-            "gameArea"
-            )
-        ){
-            clearInterval(
-            interval
-            );
-            return;
-        }
-
-        let item =
-        document
-        .createElement("div");
-
-        let isBad =
-        Math.random() < .25;
-
-        item.innerHTML =
-        isBad ?
-        "👺" :
-        "❤️";
-
-        item.style.position =
-        "absolute";
-
-        item.style.left =
-        Math.random()*80 +
-        "%";
-
-        item.style.top =
-        Math.random()*80 +
-        "%";
-
-        item.style.fontSize =
-        "35px";
-
-        item.style.cursor =
-        "pointer";
-
-        item.onclick =
-        function(){
-
-            if(isBad){
-
-                score -= 2;
-
-                if(score < 0){
-                    score = 0;
-                }
-
-            }else{
-
-                score++;
-
-            }
-
-            document
-            .getElementById(
-            "score"
-            ).innerText =
-            score;
-
-            item.remove();
-
-        };
-
-        gameArea.appendChild(
-        item
-        );
-
-        setTimeout(()=>{
-
-            item.remove();
-
-        },2000);
-
-    },700);
-
-}
-
-function finishGame(){
-
-    let html = `
-
-    <h2>
-    Final Score:
-    ${score}
-    ❤️
-    </h2>
-
-    `;
-
-    
-    if(score >= 10){
-gameCompleted = true;
-
-document
-.querySelectorAll(
-".gift-box"
-)[2]
-.innerHTML = "✔️";
-
-checkAllGifts();
-        
-        html += `
-        <button
-        onclick="showLetter()">
-        Continue ➡️
-        </button>
-        `;
-
-    }else{
-
-        html += `
-        <p>
-        You need at least
-        10 points 😭
-        </p>
-
-        <button
-        onclick="startHeartGame()">
-        Play Again 🔄
-        </button>
-        `;
-
+  spawnInterval = setInterval(() => {
+    const area = document.getElementById("gameArea");
+    if (!area) {
+      clearInterval(spawnInterval);
+      return;
     }
 
-    document
-    .getElementById(
-    "giftData"
-    ).innerHTML =
-    html;
-
+    const item = document.createElement("button");
+    const isBad = Math.random() < 0.25;
+    item.type = "button";
+    item.textContent = isBad ? "👺" : "❤️";
+    item.setAttribute("aria-label", isBad ? "Avoid" : "Catch heart");
+    item.style.cssText = `position:absolute;left:${Math.random() * 82}%;top:${Math.random() * 75}%;font-size:32px;background:transparent;border:0;cursor:pointer;`;
+    item.onclick = () => {
+      score = isBad ? Math.max(0, score - 2) : score + 1;
+      const scoreNode = document.getElementById("score");
+      if (scoreNode) scoreNode.innerText = score;
+      item.remove();
+    };
+    area.appendChild(item);
+    setTimeout(() => item.remove(), 1800);
+  }, 650);
 }
-// =========================
-// LETTER SCREEN
-// =========================
 
+function finishGame() {
+  let html = `<h2>Final Score: ${score} ❤️</h2>`;
+  if (score >= 10) {
+    gameCompleted = true;
+    document.querySelectorAll(".gift-box")[2].innerHTML = "✔️";
+    html += '<button onclick="showLetter()">Continue ➡️</button>';
+    checkAllGifts();
+  } else {
+    html += '<p>You need at least 10 points.</p><button onclick="startHeartGame()">Play Again 🔄</button>';
+  }
+  document.getElementById("giftData").innerHTML = html;
+}
+
+// =========================
+// LETTER
+// =========================
 const letterMessage = `
-
 Happy Birthday & Happy Anniversary, Keenoo ❤️
 
 We have finally completed one beautiful year together, and honestly, you are the reason why I believe in relationships.
@@ -968,124 +392,43 @@ Happy Birthday once again, my Keenoo. ❤️🎂✨
 
 With Love,
 Usman 💜
-
 `;
 
-function showLetter(){
+let typingTimer = null;
 
-    showScreen("letterScreen");
-
-    startTypewriter();
-
+function showLetter() {
+  showScreen("letterScreen");
+  startTypewriter();
 }
 
-// =========================
-// TYPEWRITER
-// =========================
-
-function startTypewriter(){
-
-    const target =
-    document.getElementById(
-    "letterText"
-    );
-
-    target.innerHTML = "";
-
-    let i = 0;
-
-    const timer =
-    setInterval(()=>{
-
-        if(
-            i >=
-            letterMessage.length
-        ){
-
-            clearInterval(
-            timer
-            );
-
-            return;
-        }
-
-        let char =
-        letterMessage.charAt(i);
-
-        if(char === "\n"){
-
-            target.innerHTML +=
-            "<br>";
-
-        }else{
-
-            target.innerHTML +=
-            char;
-
-        }
-
-        target.scrollTop =
-        target.scrollHeight;
-
-        i++;
-
-    },25);
-
-}
-
-// =========================
-// REDIRECT
-// =========================
-
-function goNextPage(){
-
-    window.location.href =
-    "https://cobra546.github.io/Book/";
-
-}
-
-// =========================
-// STARTUP
-// =========================
-
-window.onload = function(){
-
-    showScreen(
-    "pinScreen"
-    );
-
-};
-#letterText{
-
-    white-space:normal;
-
-    font-size:18px;
-
-    line-height:1.9;
-
-    text-align:left;
-
-}
-
-// =========================
-// CHECK ALL GIFTS
-// =========================
-
-function checkAllGifts(){
-
-    if(
-        quizCompleted &&
-        surveyCompleted &&
-        gameCompleted
-    ){
-
-        document
-        .getElementById(
-        "continueBtn"
-        )
-        .style.display =
-        "block";
-
+function startTypewriter() {
+  const target = document.getElementById("letterText");
+  if (!target) return;
+  clearInterval(typingTimer);
+  target.textContent = "";
+  let i = 0;
+  typingTimer = setInterval(() => {
+    if (i >= letterMessage.length) {
+      clearInterval(typingTimer);
+      return;
     }
-
+    target.textContent += letterMessage.charAt(i++);
+    target.scrollTop = target.scrollHeight;
+  }, 22);
 }
+
+function goNextPage() {
+  window.location.href = "https://cobra546.github.io/Book/";
+}
+
+// =========================
+// COMPLETION
+// =========================
+function checkAllGifts() {
+  if (quizCompleted && surveyCompleted && gameCompleted) {
+    const continueBtn = document.getElementById("continueBtn");
+    if (continueBtn) continueBtn.style.display = "block";
+  }
+}
+
+window.addEventListener("load", () => showScreen("pinScreen"));
